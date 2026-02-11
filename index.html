@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Entain - Who Does What? (Full Business Quiz)</title>
+  <title>England Major Tournaments (1996–) — Score Quiz</title>
   <style>
     :root { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; }
     body { margin: 0; background: #0b0f14; color: #e8eef6; }
-    .wrap { max-width: 920px; margin: 0 auto; padding: 24px; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px; }
     .card {
       background: #111826; border: 1px solid #203048; border-radius: 14px;
       padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.25);
@@ -20,8 +20,9 @@
       background: #0d1523; border: 1px solid #223654; color: #cfe2ff;
       padding: 8px 10px; border-radius: 999px; font-size: 13px;
     }
-    .name { font-size: 30px; font-weight: 850; letter-spacing: .2px; margin: 10px 0 6px; }
-    .qmeta { color: #a9b7cc; font-size: 14px; margin-bottom: 12px; }
+    .qbox { margin-top: 8px; }
+    .match { font-size: 28px; font-weight: 850; letter-spacing: .2px; margin: 10px 0 6px; }
+    .meta { color: #a9b7cc; font-size: 14px; margin-bottom: 12px; }
     .choices { display: grid; gap: 10px; margin-top: 10px; }
     button.choice{
       text-align: left; width: 100%;
@@ -29,6 +30,7 @@
       border: 1px solid #223654; border-radius: 12px;
       padding: 12px 12px; cursor: pointer;
       transition: transform .04s ease, border-color .12s ease, background .12s ease;
+      font-weight: 650;
     }
     button.choice:hover { border-color: #3b6aa5; transform: translateY(-1px); }
     button.choice:disabled { cursor: default; opacity: .92; transform: none; }
@@ -44,46 +46,57 @@
     .btn:hover { filter: brightness(1.08); }
     .btn:disabled { opacity: .5; cursor: default; }
     .msg { color: #cfe2ff; min-height: 22px; }
-    .small { font-size: 12px; color: #8ea2bd; line-height: 1.45; margin-top: 10px; }
 
     .bar { height: 10px; background: #0d1523; border: 1px solid #223654; border-radius: 999px; overflow: hidden; width: min(560px, 100%); }
     .bar > div { height: 100%; background: #3b6aa5; width: 0%; transition: width .2s ease; }
-
-    .topline { display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom: 12px; }
     .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; background:#0d1523; border:1px solid #223654; padding:2px 6px; border-radius:8px; }
 
-    .tone { color:#a9b7cc; font-size: 13px; margin-top: 6px; }
-    .tone strong { color:#e8eef6; }
+    .small { font-size: 12px; color: #8ea2bd; line-height: 1.45; margin-top: 10px; }
+    .toggle { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    select {
+      background:#0d1523; color:#e8eef6; border:1px solid #223654;
+      border-radius: 10px; padding: 8px 10px;
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="card">
-      <div class="topline">
+      <div class="row" style="margin-bottom:10px;">
         <div>
-          <h1>Entain — “Who Does What?” (Full Business)</h1>
+          <h1>England Major Tournaments (1996–2024) — Score Quiz</h1>
           <p class="sub">
-            Identify the correct job title for the employee shown. Names are fictional; titles are realistic across Trading,
-            Product, Risk, Compliance, RG, Data, Marketing, Retail, Finance, and Corp functions.
+            Random 10 questions from every England match at Euros + World Cups since Euro 1996.
+            Uses the <strong>90-minute / full-time score</strong> only (so ET/pens games show the 90' score).
           </p>
-          <div class="tone">Tone: <strong>mostly professional</strong> with occasional <strong>light piss-taking</strong>.</div>
         </div>
         <div class="row">
           <span class="pill">✅ Score: <strong id="score">0</strong></span>
           <span class="pill">🔥 Streak: <strong id="streak">0</strong></span>
-          <span class="pill">📌 Q: <strong id="qnum">1</strong>/<strong id="qtotal">15</strong></span>
+          <span class="pill">📌 Q: <strong id="qnum">1</strong>/<strong id="qtotal">10</strong></span>
         </div>
       </div>
 
       <div class="row" style="margin-bottom:10px;">
         <div class="bar" aria-label="Progress"><div id="prog"></div></div>
-        <span class="pill">Keys: <span class="kbd">N</span> next • <span class="kbd">R</span> restart</span>
+        <div class="toggle">
+          <span class="pill">Keys: <span class="kbd">N</span> next • <span class="kbd">R</span> restart</span>
+          <label class="pill">
+            Mode:
+            <select id="mode">
+              <option value="all" selected>All tournaments</option>
+              <option value="euros">Euros only</option>
+              <option value="worldcups">World Cups only</option>
+            </select>
+          </label>
+        </div>
       </div>
 
-      <div class="name" id="employee">—</div>
-      <div class="qmeta" id="qmeta">Select the correct title:</div>
-
-      <div class="choices" id="choices"></div>
+      <div class="qbox">
+        <div class="match" id="match">—</div>
+        <div class="meta" id="meta">Select the correct FT score:</div>
+        <div class="choices" id="choices"></div>
+      </div>
 
       <div class="footer">
         <div class="msg" id="msg"></div>
@@ -94,347 +107,85 @@
       </div>
 
       <div class="small">
-        You can easily swap titles for your actual org structure by editing the <span class="kbd">BANK</span> array in the script.
-        Tip: if you want it nastier/harder, increase “similar-sounding” distractors.
+        Data note: includes Euro 1996 → Euro 2024 and World Cup 1998 → World Cup 2022.
+        Scores are full-time (90 minutes + stoppage time). ET/pens matches show the score after 90.
       </div>
     </div>
   </div>
 
 <script>
   // =========================================================
-  // Full-business quiz bank (fictional names, realistic roles)
+  // England major tournaments since Euro 1996
+  // Fields:
+  //  y: year (tournament year)
+  //  t: tournament short label
+  //  s: stage
+  //  o: opponent
+  //  ft: full-time score (90' score) from England perspective
   // =========================================================
-  const BANK = [
-    // Trading / Risk / Integrity
-    { name:"Callum O’Donnell", correct:"Head of US Sports Trading", d:[
-      "Head of Retail Operations (UK)",
-      "Director of Customer Marketing (CRM)",
-      "VP Corporate Development"
-    ]},
-    { name:"Elena Petrova", correct:"Quant Developer (Sportsbook Pricing)", d:[
-      "Senior Data Scientist (Personalisation)",
-      "Product Owner (Payments & KYC)",
-      "Risk & Controls Manager (SOX)"
-    ]},
-    { name:"Mateo Cruz", correct:"Trading Integrity Manager", d:[
-      "Fraud Operations Lead",
-      "Regulatory Affairs Manager (US)",
-      "Head of Customer Care (Digital)"
-    ]},
-    { name:"Aisha Khan", correct:"Head of Sportsbook Risk & Liability", d:[
-      "Finance Business Partner (US Online)",
-      "Director of Brand & Media",
-      "Head of Trading Operations (Manila)"
-    ]},
-    { name:"Laura Chen", correct:"Head of Trading Operations (Manila)", d:[
-      "Retail Area Manager (Midlands)",
-      "Product Director (In-Play Betting)",
-      "Director of Safer Gambling (Policy)"
-    ]},
+  const MATCHES = [
+    // EURO 1996
+    {y:1996,t:"EURO",s:"Group",o:"Switzerland",ft:"1-1"},
+    {y:1996,t:"EURO",s:"Group",o:"Scotland",ft:"2-0"},
+    {y:1996,t:"EURO",s:"Group",o:"Netherlands",ft:"4-1"},
+    {y:1996,t:"EURO",s:"QF",o:"Spain",ft:"0-0"},
+    {y:1996,t:"EURO",s:"SF",o:"Germany",ft:"1-1"},
 
-    // Product / Tech
-    { name:"Sofia Ramirez", correct:"Product Manager (Trading Integrations)", d:[
-      "In-Play Trading Supervisor",
-      "CRM Lifecycle Manager",
-      "AML Compliance Lead"
-    ]},
-    { name:"Amira Hassan", correct:"Product Director (In-Play Betting)", d:[
-      "Head of Esports Trading",
-      "VP Digital Transformation",
-      "Director of Regulatory Compliance (UK & Ireland)"
-    ]},
-    { name:"Noah Patel", correct:"Senior Engineering Manager (Platform Reliability)", d:[
-      "Senior Quantitative Analyst (Pricing Models)",
-      "Director of US Marketing",
-      "Head of Customer Insights"
-    ]},
-    { name:"Grace Liu", correct:"Product Owner (Payments & KYC)", d:[
-      "Head of Risk & Controls",
-      "Customer Marketing Performance Lead",
-      "Retail Operations Manager"
-    ]},
+    // WC 1998
+    {y:1998,t:"WC",s:"Group",o:"Tunisia",ft:"2-0"},
+    {y:1998,t:"WC",s:"Group",o:"Colombia",ft:"2-0"},
+    {y:1998,t:"WC",s:"Group",o:"Romania",ft:"0-2"},
+    {y:1998,t:"WC",s:"R16",o:"Argentina",ft:"2-2"},
 
-    // Compliance / Legal / RG
-    { name:"Ava Whitmore", correct:"Director of Regulatory Compliance (UK & Ireland)", d:[
-      "Director of Corporate Development",
-      "Head of US Sports Trading",
-      "Brand Partnerships Manager"
-    ]},
-    { name:"Daniel Ortiz", correct:"Director of AML & Financial Crime", d:[
-      "Head of VIP Customer Experience",
-      "Commercial Finance Lead (Online)",
-      "Product Manager (Personalisation)"
-    ]},
-    { name:"Priya Nair", correct:"Head of Safer Gambling (Operations)", d:[
-      "Head of Data Governance",
-      "Retail Trading Support Manager",
-      "VP Corporate Strategy"
-    ]},
-    { name:"Zoe Bennett", correct:"Legal Counsel (Gaming & Regulatory)", d:[
-      "Director of Responsible Gaming Insights",
-      "Trading Integrity Manager",
-      "Customer Support Training Lead"
-    ]},
+    // EURO 2000
+    {y:2000,t:"EURO",s:"Group",o:"Portugal",ft:"2-3"},
+    {y:2000,t:"EURO",s:"Group",o:"Germany",ft:"1-0"},
+    {y:2000,t:"EURO",s:"Group",o:"Romania",ft:"2-3"},
 
-    // Data / Analytics
-    { name:"Hannah Williams", correct:"Senior BI Analyst (Customer Behaviour)", d:[
-      "Regulatory Compliance Audit Partner",
-      "Head of Retail Operations (UK)",
-      "Product Owner (Settlements & Feeds)"
-    ]},
-    { name:"Jordan Keane", correct:"Senior Quantitative Analyst (Pricing Models)", d:[
-      "Senior FP&A Manager",
-      "Director of Brand & Media",
-      "Head of Customer Care (Digital)"
-    ]},
-    { name:"Mina Sato", correct:"Senior Data Scientist (Personalisation)", d:[
-      "Integrity & Risk Monitoring Lead",
-      "Director of Corporate Affairs",
-      "Retail Area Manager (North)"
-    ]},
+    // WC 2002
+    {y:2002,t:"WC",s:"Group",o:"Sweden",ft:"1-1"},
+    {y:2002,t:"WC",s:"Group",o:"Argentina",ft:"1-0"},
+    {y:2002,t:"WC",s:"Group",o:"Nigeria",ft:"0-0"},
+    {y:2002,t:"WC",s:"R16",o:"Denmark",ft:"3-0"},
+    {y:2002,t:"WC",s:"QF",o:"Brazil",ft:"1-2"},
 
-    // Marketing / CRM
-    { name:"Marcus Delgado", correct:"Integrity & Risk Monitoring Lead", d:[
-      "Director of US Marketing",
-      "Product Director (In-Play Betting)",
-      "Finance Business Partner (US)"
-    ]},
-    { name:"Ruby Sinclair", correct:"CRM Lifecycle Manager", d:[
-      "Head of Sportsbook Risk & Liability",
-      "Retail Ops Area Manager",
-      "Quant Developer (Sportsbook Pricing)"
-    ]},
-    { name:"Ben Okafor", correct:"Customer Marketing Performance Lead (Digital Acquisition)", d:[
-      "Director of Regulatory Compliance (UK & Ireland)",
-      "Trading Operations Manager (Manila)",
-      "Product Owner (Payments & KYC)"
-    ]},
-    { name:"Elijah Brooks", correct:"Director of Brand & Media", d:[
-      "Head of Safer Gambling (Operations)",
-      "Senior Quantitative Analyst (Pricing Models)",
-      "Retail Trading Support Manager"
-    ]},
+    // EURO 2004
+    {y:2004,t:"EURO",s:"Group",o:"France",ft:"1-2"},
+    {y:2004,t:"EURO",s:"Group",o:"Switzerland",ft:"3-0"},
+    {y:2004,t:"EURO",s:"Group",o:"Croatia",ft:"2-2"},
+    {y:2004,t:"EURO",s:"QF",o:"Portugal",ft:"1-1"},
 
-    // Finance / Retail / Corp
-    { name:"Maeve Collins", correct:"Finance Business Partner (US Online)", d:[
-      "VP Digital Transformation",
-      "Head of Sportsbook Risk & Liability",
-      "Director of AML & Financial Crime"
-    ]},
-    { name:"Owen Gallagher", correct:"Senior FP&A Manager", d:[
-      "Director of US Marketing",
-      "Head of Retail Operations (UK)",
-      "Product Manager (Trading Integrations)"
-    ]},
-    { name:"Chloe Martin", correct:"Head of Retail Operations (UK)", d:[
-      "Head of Customer Insights",
-      "Legal Counsel (Gaming & Regulatory)",
-      "Director of Corporate Development"
-    ]},
-    { name:"James O’Connor", correct:"Director of Corporate Development", d:[
-      "Retail Area Manager (Midlands)",
-      "Head of US Sports Trading",
-      "Regulatory Affairs Manager (US)"
-    ]},
-    { name:"Tariq Ahmed", correct:"VP Corporate Strategy", d:[
-      "Senior Engineering Manager (Platform Reliability)",
-      "Director of Brand & Media",
-      "Head of VIP Customer Experience"
-    ]},
+    // WC 2006
+    {y:2006,t:"WC",s:"Group",o:"Paraguay",ft:"1-0"},
+    {y:2006,t:"WC",s:"Group",o:"Trinidad and Tobago",ft:"2-0"},
+    {y:2006,t:"WC",s:"Group",o:"Sweden",ft:"2-2"},
+    {y:2006,t:"WC",s:"R16",o:"Ecuador",ft:"1-0"},
+    {y:2006,t:"WC",s:"QF",o:"Portugal",ft:"0-0"},
 
-    // Customer / Ops
-    { name:"Isla McKenzie", correct:"Head of Customer Care (Digital)", d:[
-      "Director of Corporate Affairs",
-      "Trading Integrity Manager",
-      "Product Director (In-Play Betting)"
-    ]},
-    { name:"Diego Alvarez", correct:"Fraud Operations Lead", d:[
-      "Senior BI Analyst (Customer Behaviour)",
-      "Retail Operations Manager",
-      "Legal Counsel (Gaming & Regulatory)"
-    ]},
-    { name:"Freya Ward", correct:"Head of VIP Customer Experience", d:[
-      "Director of AML & Financial Crime",
-      "Product Owner (Payments & KYC)",
-      "Head of Safer Gambling (Operations)"
-    ]},
-    { name:"Ethan Price", correct:"Retail Trading Support Manager", d:[
-      "Quant Developer (Sportsbook Pricing)",
-      "CRM Lifecycle Manager",
-      "VP Corporate Strategy"
-    ]},
-    { name:"Niamh Byrne", correct:"Retail Area Manager (Midlands)", d:[
-      "Head of Retail Operations (UK)",
-      "Customer Marketing Performance Lead (Digital Acquisition)",
-      "Senior FP&A Manager"
-    ]},
+    // WC 2010
+    {y:2010,t:"WC",s:"Group",o:"USA",ft:"1-1"},
+    {y:2010,t:"WC",s:"Group",o:"Algeria",ft:"0-0"},
+    {y:2010,t:"WC",s:"Group",o:"Slovenia",ft:"1-0"},
+    {y:2010,t:"WC",s:"R16",o:"Germany",ft:"1-4"},
 
-    // Governance / Comms
-    { name:"Samira Ali", correct:"Risk & Controls Manager (SOX)", d:[
-      "Senior Quantitative Analyst (Pricing Models)",
-      "Director of Corporate Affairs",
-      "Regulatory Affairs Manager (US)"
-    ]},
-    { name:"Theo James", correct:"Director of Corporate Affairs", d:[
-      "Director of Regulatory Compliance (UK & Ireland)",
-      "Head of US Sports Trading",
-      "Senior Engineering Manager (Platform Reliability)"
-    ]},
-    { name:"Keira Walsh", correct:"Head of Data Governance", d:[
-      "Director of Brand & Media",
-      "Fraud Operations Lead",
-      "Product Manager (Trading Integrations)"
-    ]},
-    { name:"Logan Reed", correct:"Regulatory Affairs Manager (US)", d:[
-      "Director of Corporate Development",
-      "Head of Customer Care (Digital)",
-      "Integrity & Risk Monitoring Lead"
-    ]}
-  ];
+    // EURO 2012
+    {y:2012,t:"EURO",s:"Group",o:"France",ft:"1-1"},
+    {y:2012,t:"EURO",s:"Group",o:"Sweden",ft:"3-2"},
+    {y:2012,t:"EURO",s:"Group",o:"Ukraine",ft:"1-0"},
+    {y:2012,t:"EURO",s:"QF",o:"Italy",ft:"0-0"},
 
-  // Controls
-  const TOTAL = 15; // bump to 20+ for longer quizzes
-  let questions = [];
-  let idx = 0, score = 0, streak = 0, locked = false;
+    // WC 2014
+    {y:2014,t:"WC",s:"Group",o:"Italy",ft:"1-2"},
+    {y:2014,t:"WC",s:"Group",o:"Uruguay",ft:"1-2"},
+    {y:2014,t:"WC",s:"Group",o:"Costa Rica",ft:"0-0"},
 
-  const $ = (id) => document.getElementById(id);
+    // EURO 2016
+    {y:2016,t:"EURO",s:"Group",o:"Russia",ft:"1-1"},
+    {y:2016,t:"EURO",s:"Group",o:"Wales",ft:"2-1"},
+    {y:2016,t:"EURO",s:"Group",o:"Slovakia",ft:"0-0"},
+    {y:2016,t:"EURO",s:"R16",o:"Iceland",ft:"1-2"},
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
-  function pickQuestions() {
-    questions = shuffle(BANK).slice(0, Math.min(TOTAL, BANK.length)).map(q => {
-      const choices = shuffle([q.correct, ...q.d]).slice(0, 4);
-      if (!choices.includes(q.correct)) choices[Math.floor(Math.random() * choices.length)] = q.correct;
-      return { ...q, choices };
-    });
-    idx = 0; score = 0; streak = 0; locked = false;
-    $("qtotal").textContent = questions.length;
-    $("nextBtn").textContent = "Next";
-    updateHUD();
-    render();
-  }
-
-  function updateHUD() {
-    $("score").textContent = score;
-    $("streak").textContent = streak;
-    $("qnum").textContent = Math.min(idx + 1, questions.length);
-    $("prog").style.width = `${(idx / questions.length) * 100}%`;
-  }
-
-  function roastLine(isCorrect) {
-    const good = [
-      "✅ Correct. Calm, competent, mildly terrifying.",
-      "✅ Correct. You actually know what people do here.",
-      "✅ Correct. This is why they keep you around.",
-      "✅ Correct. LinkedIn stalking instincts (without the stalking).",
-      "✅ Correct. Clinical."
-    ];
-    const bad = [
-      "❌ Wrong. That title was absolutely made up, but sadly… not by me.",
-      "❌ Wrong. Classic ‘sounds right’ energy.",
-      "❌ Wrong. Somewhere, HR just sighed.",
-      "❌ Wrong. In your defence, half these titles are synonyms.",
-      "❌ Wrong. Good news: nobody else knows either."
-    ];
-    const pool = isCorrect ? good : bad;
-    return pool[Math.floor(Math.random() * pool.length)];
-  }
-
-  function render() {
-    locked = false;
-    $("msg").textContent = "";
-    $("nextBtn").disabled = true;
-
-    const q = questions[idx];
-    $("employee").textContent = q.name;
-    $("qmeta").textContent = "Select the correct title:";
-
-    const choicesEl = $("choices");
-    choicesEl.innerHTML = "";
-
-    q.choices.forEach(text => {
-      const btn = document.createElement("button");
-      btn.className = "choice";
-      btn.type = "button";
-      btn.textContent = text;
-      btn.addEventListener("click", () => answer(btn, text));
-      choicesEl.appendChild(btn);
-    });
-
-    updateHUD();
-  }
-
-  function answer(btn, chosen) {
-    if (locked) return;
-    locked = true;
-
-    const q = questions[idx];
-    const buttons = Array.from(document.querySelectorAll("button.choice"));
-    buttons.forEach(b => {
-      if (b.textContent === q.correct) b.classList.add("correct");
-      if (b.textContent === chosen && chosen !== q.correct) b.classList.add("wrong");
-      b.disabled = true;
-    });
-
-    const correct = (chosen === q.correct);
-    if (correct) { score += 1; streak += 1; }
-    else { streak = 0; }
-
-    $("msg").textContent = correct
-      ? `${roastLine(true)} (Streak: ${streak})`
-      : `${roastLine(false)} Correct: ${q.correct}`;
-
-    $("nextBtn").disabled = false;
-
-    if (idx === questions.length - 1) $("nextBtn").textContent = "Finish";
-    else $("nextBtn").textContent = "Next";
-
-    $("prog").style.width = `${((idx + 1) / questions.length) * 100}%`;
-    updateHUD();
-  }
-
-  function next() {
-    if (idx < questions.length - 1) { idx += 1; render(); }
-    else results();
-  }
-
-  function results() {
-    const total = questions.length;
-    const pct = Math.round((score / total) * 100);
-
-    $("choices").innerHTML = "";
-    $("employee").textContent = "Finished ✅";
-    $("qmeta").textContent = `Final score: ${score}/${total} (${pct}%)`;
-
-    let msg = "";
-    if (pct === 100) msg = "Perfect. You are the org chart now.";
-    else if (pct >= 80) msg = "Strong. You can speak fluent Entain acronyms.";
-    else if (pct >= 60) msg = "Decent. You’ll survive an all-hands Q&A.";
-    else msg = "Bit ropey. But honestly, the titles don’t help.";
-
-    $("msg").textContent = msg;
-    $("nextBtn").disabled = true;
-    $("prog").style.width = `100%`;
-    updateHUD();
-  }
-
-  $("nextBtn").addEventListener("click", next);
-  $("restartBtn").addEventListener("click", pickQuestions);
-
-  window.addEventListener("keydown", (e) => {
-    const k = e.key.toLowerCase();
-    if (k === "n" && !$("nextBtn").disabled) next();
-    if (k === "r") pickQuestions();
-  });
-
-  pickQuestions();
-</script>
-</body>
-</html>
+    // WC 2018
+    {y:2018,t:"WC",s:"Group",o:"Tunisia",ft:"2-1"},
+    {y:2018,t:"WC",s:"Group",o:"Panama",ft:"6-1"},
+    {y:2018,t:"WC",s:"Group",o:"Belgium"
